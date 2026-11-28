@@ -80,20 +80,123 @@
     h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.25;margin:.5rem 0 1rem}
     p{color:var(--muted);font-size:1.08rem;margin:0}
     footer{margin-top:24px;color:var(--muted);font-size:.9rem;text-align:center}
+
+    main{width:min(1180px,calc(100% - 32px));margin:36px auto 56px}
+    .hero{padding:clamp(28px,5vw,56px);background:linear-gradient(135deg,#123b35,#246454);color:#fff;border-radius:24px;box-shadow:0 16px 40px #123b351c}
+    .hero .eyebrow,.hero p{color:#dcebe5}
+    .hero h1{max-width:760px}
+    .hero p{max-width:760px}
+    .directory-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 16px;flex-wrap:wrap}
+    .directory-head h2{margin:0;font-size:1.65rem}
+    .directory-head p{font-size:.95rem}
+    .tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 22px}
+    .tools input,.tools select{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);font:inherit}
+    .tools input{flex:1 1 260px;min-width:0}
+    .tools select{flex:0 1 190px}
+    .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .project-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 24px #173b3508;transition:transform .18s ease,box-shadow .18s ease}
+    .project-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #173b3515}
+    .project-card h3{font-size:1.08rem;line-height:1.5;margin:0 0 8px}
+    .project-card p{font-size:.93rem;line-height:1.75;flex:1}
+    .project-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}
+    .category{font-size:.78rem;color:#52776d;background:#edf5f1;padding:4px 10px;border-radius:999px}
+    .project-link{font-weight:700;color:#17634f;text-decoration:none}
+    .project-link:hover{text-decoration:underline}
+    .empty{display:none;padding:28px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:16px}
+    .count{font-size:.9rem;color:var(--muted)}
+    @media(max-width:900px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){main{width:calc(100% - 24px);margin:18px auto 36px}.project-grid{grid-template-columns:1fr}.hero{border-radius:18px}.project-card{padding:18px}.directory-head{margin-top:28px}}
+    @media(prefers-reduced-motion:reduce){.project-card{transition:none}.project-card:hover{transform:none}}
   </style>
 </head>
 <body>
+
   <main>
-    <section class="panel" aria-labelledby="page-title">
-      <div class="eyebrow">imadtbn · الموقع الرئيسي</div>
-      <h1 id="page-title">المشاريع الرقمية</h1>
-      <p>مساحة مركزية للتعريف بالمشاريع والتطبيقات والأدوات الرقمية التي يطوّرها عماد. يجري تجهيز دليل المشاريع وروابطها ضمن مراحل تطوير هذا الموقع.</p>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">imadtbn · البوابة الرقمية</div>
+      <h1 id="page-title">مشاريع وأدوات رقمية في مكان واحد</h1>
+      <p>دليل مركزي للمواقع والتطبيقات والمبادرات الرقمية. اختر المشروع للانتقال مباشرة إلى موقعه، أو استخدم البحث والتصنيفات للوصول إليه بسرعة.</p>
     </section>
-    <footer>© <span id="year"></span> imadtbn</footer>
+
+    <section aria-labelledby="directory-title">
+      <div class="directory-head">
+        <div>
+          <h2 id="directory-title">دليل المشاريع</h2>
+          <p>مواقع مستقلة، وروابط مباشرة إلى النسخ المنشورة.</p>
+        </div>
+        <span class="count" id="project-count" aria-live="polite">20 مشروعًا</span>
+      </div>
+      <div class="tools" role="search">
+        <input id="project-search" type="search" placeholder="ابحث عن مشروع..." aria-label="ابحث عن مشروع">
+        <select id="project-category" aria-label="تصفية حسب التصنيف">
+          <option value="">كل التصنيفات</option>
+          <option value="خدمات">الخدمات والمنصات</option>
+          <option value="طقس">الطقس والمناخ</option>
+          <option value="تعليم">التعليم والطلاب</option>
+          <option value="أدوات">الأدوات والإنتاجية</option>
+          <option value="معرفة">المعرفة والمحتوى</option>
+          <option value="إدارة">الإدارة والأعمال</option>
+        </select>
+      </div>
+
+      <div class="project-grid" id="project-grid">
+        <article class="project-card" data-category="خدمات"><h3>البوابة الجزائرية للخدمات الرقمية</h3><p>بوابة تجمع الخدمات العمومية الرقمية وروابط الوزارات والتسجيلات والخدمات الإدارية ومواقيت القطارات.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/dz_portal/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="طقس"><h3>Weather Today | الطقس اليوم</h3><p>حالة الطقس والتوقعات اليومية والساعية للمدن حول العالم، مع تغطية الولايات الجزائرية والعواصم العربية والعالمية.</p><div class="project-meta"><span class="category">طقس</span><a class="project-link" href="https://imadtbn.github.io/weather-today/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="طقس"><h3>الطقس اليوم في الجزائر والعالم</h3><p>درجات الحرارة الحالية وتوقعات خمسة أيام والأمطار والرياح والرطوبة والخرائط الجوية للمدن والعواصم.</p><div class="project-meta"><span class="category">طقس</span><a class="project-link" href="https://imadtbn.github.io/today-weather/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="أدوات"><h3>Tools DZ | منصة الأدوات الجزائرية</h3><p>مجموعة أدوات وحاسبات وتحويلات مجانية للعمل والدراسة والسيارة وإدارة المصاريف، دون تسجيل.</p><div class="project-meta"><span class="category">أدوات</span><a class="project-link" href="https://imadtbn.github.io/tools-dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="تعليم"><h3>Student DZ | مساعد الطالب الجزائري</h3><p>منصة للخدمات الجامعية والمعلومات التعليمية والموارد الدراسية والأدوات الرقمية الموجهة للطلبة.</p><div class="project-meta"><span class="category">تعليم</span><a class="project-link" href="https://imadtbn.github.io/student-dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>طبيبي | دليل الأطباء في الجزائر</h3><p>البحث عن الأطباء حسب التخصص والولاية، مع معلومات الاتصال والعناوين والمفضلة على الجهاز.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/tabibi/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>قطارات الجزائر</h3><p>استكشاف خطوط القطارات ومواقيت المغادرة والوصول ومحطات التوقف والجداول المصورة.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/trains-dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="معرفة"><h3>مكتبة القرآن الصوتية</h3><p>مكتبة مجانية للاستماع إلى تلاوات القرآن الكريم مع البحث والفلاتر حسب القراء والروايات.</p><div class="project-meta"><span class="category">معرفة</span><a class="project-link" href="https://imadtbn.github.io/quran-mp3/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="معرفة"><h3>رعاية الرضع</h3><p>دليل عربي للأم الحديثة حول النوم الآمن والتغذية والنمو والتلقيح والعناية اليومية.</p><div class="project-meta"><span class="category">معرفة</span><a class="project-link" href="https://imadtbn.github.io/ri3aya/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="أدوات"><h3>حاسبة السعرات الحرارية</h3><p>أدوات لحساب الاحتياجات اليومية من السعرات ومؤشرات الجسم ومعلومات التغذية.</p><div class="project-meta"><span class="category">أدوات</span><a class="project-link" href="https://imadtbn.github.io/Calorie-calculator/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="إدارة"><h3>ورشة | إدارة صيانة الهواتف</h3><p>تطبيق لإدارة عمليات إصلاح الهواتف والزبائن والمخزون والموردين والنسخ الاحتياطي.</p><div class="project-meta"><span class="category">إدارة</span><a class="project-link" href="https://imadtbn.github.io/reparephone/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="تعليم"><h3>لوحة المعلم الذكية</h3><p>لوحة لمساعدة المعلم في إدارة بيانات التلاميذ وحساب المعدلات والنتائج.</p><div class="project-meta"><span class="category">تعليم</span><a class="project-link" href="https://imadtbn.github.io/teacher_dashboard/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="تعليم"><h3>تعلّم | المكتبة التعليمية الجزائرية</h3><p>مكتبة تعليمية تعرض الكتب والأنشطة المدرسية انطلاقًا من المصادر الأصلية.</p><div class="project-meta"><span class="category">تعليم</span><a class="project-link" href="https://imadtbn.github.io/taalam/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="معرفة"><h3>رجال عبر التاريخ</h3><p>موسوعة عربية تستعرض الشخصيات المؤثرة في تاريخ البشرية من الحضارات القديمة إلى العصر الحديث.</p><div class="project-meta"><span class="category">معرفة</span><a class="project-link" href="https://imadtbn.github.io/menhistory/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="تعليم"><h3>مدارس السياقة الجزائرية</h3><p>منصة معلوماتية للتعريف بمدارس السياقة ومجال تعلم القيادة في الجزائر.</p><div class="project-meta"><span class="category">تعليم</span><a class="project-link" href="https://imadtbn.github.io/driving-school.dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="معرفة"><h3>دليل أعطال أجهزة التكييف</h3><p>مرجع لأكواد أعطال أجهزة التكييف وأسبابها وأعراضها وخطوات الفحص والإصلاح.</p><div class="project-meta"><span class="category">معرفة</span><a class="project-link" href="https://imadtbn.github.io/hvac-errors/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>مفقودين الجزائر</h3><p>منصة لنشر ومشاركة بلاغات الأشخاص المفقودين للمساعدة في الوصول إلى ذويهم.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/mafkoudin.dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="تعليم"><h3>أكاديمية المرح</h3><p>منصة تعليمية تفاعلية للأطفال تشمل الحروف والأرقام والحساب والألوان والألعاب التعليمية.</p><div class="project-meta"><span class="category">تعليم</span><a class="project-link" href="https://imadtbn.github.io/Educational-Gaming/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>Najda DZ | النجدة</h3><p>منصة للعثور على خدمات الطوارئ والمساعدة القريبة وأرقام الاتصال في الجزائر.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/najda-dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="أدوات"><h3>اختبار الشخصية بالذكاء الاصطناعي</h3><p>تجربة تفاعلية لاستكشاف مؤشرات الشخصية ونتائج إرشادية للتأمل الذاتي.</p><div class="project-meta"><span class="category">أدوات</span><a class="project-link" href="https://imadtbn.github.io/AI-Personality-Test/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>الرادار الجوي والبحري الجزائري</h3><p>منصة لاستكشاف خرائط الملاحة الجوية والبحرية والمطارات والموانئ والبيانات المرصودة.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/dz-air-sea-radar/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="معرفة"><h3>كوزينة DZ</h3><p>وصفات طبخ جزائرية تقليدية وعصرية مع المقادير وطريقة التحضير خطوة بخطوة.</p><div class="project-meta"><span class="category">معرفة</span><a class="project-link" href="https://imadtbn.github.io/kozina.dz/">زيارة الموقع ↗</a></div></article>
+        <article class="project-card" data-category="خدمات"><h3>DZ Air & Sea Radar</h3><p>استكشاف حركة الملاحة الجوية والبحرية والخرائط والمطارات والموانئ.</p><div class="project-meta"><span class="category">خدمات</span><a class="project-link" href="https://imadtbn.github.io/dz-air-sea-radar/">زيارة الموقع ↗</a></div></article>
+      </div>
+      <p class="empty" id="empty-state">لا توجد مشاريع تطابق البحث الحالي.</p>
+    </section>
+    <footer>© <span id="year"></span> imadtbn · جميع المشاريع تحتفظ بمستودعاتها المستقلة.</footer>
   </main>
   <a href="https://metrica.yandex.com/stat/?id=114646840&amp;from=informer" target="_blank" rel="nofollow noopener">
     <img src="https://metrika-informer.com/informer/114646840/3_1_FFFFFFFF_EFEFEFFF_0_pageviews" width="88" height="31" alt="Yandex Metrica">
   </a>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    (function () {
+      const search = document.getElementById('project-search');
+      const category = document.getElementById('project-category');
+      const cards = Array.from(document.querySelectorAll('.project-card'));
+      const count = document.getElementById('project-count');
+      const empty = document.getElementById('empty-state');
+      function filterProjects() {
+        const term = search.value.trim().toLocaleLowerCase('ar');
+        const selected = category.value;
+        let visible = 0;
+        cards.forEach(function (card) {
+          const matchesText = card.textContent.toLocaleLowerCase('ar').includes(term);
+          const matchesCategory = !selected || card.dataset.category === selected;
+          const show = matchesText && matchesCategory;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        count.textContent = visible + ' من ' + cards.length + ' مشروع';
+        empty.style.display = visible ? 'none' : 'block';
+      }
+      search.addEventListener('input', filterProjects);
+      category.addEventListener('change', filterProjects);
+      count.textContent = cards.length + ' مشروعًا';
+    })();
+  </script>
 </body>
 </html>
