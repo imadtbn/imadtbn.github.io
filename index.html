@@ -542,13 +542,13 @@
         return String(value || '')
           .toLocaleLowerCase('ar')
           .normalize('NFD')
-          .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, '')
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
           .replace(/[أإآٱ]/g, 'ا')
           .replace(/ى/g, 'ي')
           .replace(/[ؤ]/g, 'و')
           .replace(/[ئ]/g, 'ي')
           .replace(/[ة]/g, 'ه')
-          .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+          .replace(/[^\p{L}\p{N}]+/gu, ' ')
           .trim();
       }
       const searchable = new Map(cards.map(function (card) {
@@ -587,7 +587,7 @@
       }
 
       function filterProjects(updateHistory) {
-        const terms = normalize(search.value).split(/\\s+/).filter(Boolean);
+        const terms = normalize(search.value).split(/\s+/).filter(Boolean);
         const selected = category.value;
         const matching = [];
         let visible = 0;
@@ -612,7 +612,7 @@
         matching.forEach(function (card) { grid.appendChild(card); });
 
         count.textContent = visible + ' من ' + cards.length + ' مشروع';
-        empty.hidden = visible !== 0;
+        empty.style.display = visible ? 'none' : 'block';
         if (updateHistory) syncUrl();
       }
 
