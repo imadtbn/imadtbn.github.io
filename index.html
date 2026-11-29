@@ -193,6 +193,24 @@
       flex: 0 1 190px
     }
 
+    .tools button {
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: #edf5f1;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .tools button:hover { background: #e1eee7 }
+    .tools button:focus-visible,
+    .tools input:focus-visible,
+    .tools select:focus-visible { outline: 3px solid #7eb9a2; outline-offset: 2px }
+    .project-card[hidden] { display: none }
+
     .project-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -330,8 +348,8 @@
         </div>
         <span class="count" id="project-count" aria-live="polite">22 مشروعًا</span>
       </div>
-      <div class="tools" role="search">
-        <input id="project-search" type="search" placeholder="ابحث عن مشروع..." aria-label="ابحث عن مشروع">
+      <div class="tools" role="search" aria-label="البحث في دليل المشاريع">
+        <input id="project-search" type="search" placeholder="ابحث بالاسم أو الوصف أو الكلمة المفتاحية..." aria-label="ابحث عن مشروع" aria-controls="project-grid" autocomplete="off">
         <select id="project-category" aria-label="تصفية حسب التصنيف">
           <option value="">كل التصنيفات</option>
           <option value="خدمات">الخدمات والمنصات</option>
@@ -341,6 +359,12 @@
           <option value="معرفة">المعرفة والمحتوى</option>
           <option value="إدارة">الإدارة والأعمال</option>
         </select>
+        <select id="project-sort" aria-label="ترتيب المشاريع">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="az">الاسم: أ إلى ي</option>
+          <option value="za">الاسم: ي إلى أ</option>
+        </select>
+        <button id="project-reset" type="button">مسح الفلاتر</button>
       </div>
 
       <div class="project-grid" id="project-grid">
@@ -501,26 +525,119 @@
     (function () {
       const search = document.getElementById('project-search');
       const category = document.getElementById('project-category');
-      const cards = Array.from(document.querySelectorAll('.project-card'));
+      const sort = document.getElementById('project-sort');
+      const reset = document.getElementById('project-reset');
+      const grid = document.getElementById('project-grid');
+      const cards = Array.from(grid.querySelectorAll('.project-card'));
       const count = document.getElementById('project-count');
       const empty = document.getElementById('empty-state');
-      function filterProjects() {
-        const term = search.value.trim().toLocaleLowerCase('ar');
-        const selected = category.value;
-        let visible = 0;
+      const collator = new Intl.Collator('ar', { sensitivity: 'base', numeric: true });
+      const originalOrder = new Map(cards.map(function (card, index) { return [card, index]; }));
+      const categoryLabels = new Map();
+
+      Array.from(category.options).forEach(function (option) {
+        if (option.value) categoryLabels.set(option.value, option.textContent.trim());
+      });
+      function normalize(value) {
+        return String(value || '')
+          .toLocaleLowerCase('ar')
+          .normalize('NFD')
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[أإآٱ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/[ؤ]/g, 'و')
+          .replace(/[ئ]/g, 'ي')
+          .replace(/[ة]/g, 'ه')
+          .replace(/[^\p{L}\p{N}]+/gu, ' ')
+          .trim();
+      }
+      const searchable = new Map(cards.map(function (card) {
+        const link = card.querySelector('.project-link');
+        return [card, normalize([
+          card.textContent,
+          card.dataset.category,
+          link ? link.href : ''
+        ].join(' '))];
+      }));
+
+      function updateCategoryCounts() {
+        const totals = new Map();
         cards.forEach(function (card) {
-          const matchesText = card.textContent.toLocaleLowerCase('ar').includes(term);
+          totals.set(card.dataset.category, (totals.get(card.dataset.category) || 0) + 1);
+        });
+        Array.from(category.options).forEach(function (option) {
+          if (!option.value) {
+            option.textContent = 'كل التصنيفات (' + cards.length + ')';
+            return;
+          }
+          const label = categoryLabels.get(option.value) || option.value;
+          option.textContent = label + ' (' + (totals.get(option.value) || 0) + ')';
+        });
+      }
+
+      function syncUrl() {
+        const params = new URLSearchParams(window.location.search);
+        ['q', 'category', 'sort'].forEach(function (key) { params.delete(key); });
+        if (search.value.trim()) params.set('q', search.value.trim());
+        if (category.value) params.set('category', category.value);
+        if (sort.value !== 'default') params.set('sort', sort.value);
+        const query = params.toString();
+        const nextUrl = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+        window.history.replaceState({}, '', nextUrl);
+      }
+
+      function filterProjects(updateHistory) {
+        const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+        const selected = category.value;
+        const matching = [];
+        let visible = 0;
+
+        cards.forEach(function (card) {
+          const text = searchable.get(card);
+          const matchesText = terms.every(function (term) { return text.includes(term); });
           const matchesCategory = !selected || card.dataset.category === selected;
           const show = matchesText && matchesCategory;
           card.hidden = !show;
           if (show) visible++;
+          matching.push(card);
         });
+
+        matching.sort(function (a, b) {
+          if (sort.value === 'default') return originalOrder.get(a) - originalOrder.get(b);
+          const aTitle = a.querySelector('h3').textContent.trim();
+          const bTitle = b.querySelector('h3').textContent.trim();
+          const result = collator.compare(aTitle, bTitle);
+          return sort.value === 'za' ? -result : result;
+        });
+        matching.forEach(function (card) { grid.appendChild(card); });
+
         count.textContent = visible + ' من ' + cards.length + ' مشروع';
         empty.style.display = visible ? 'none' : 'block';
+        if (updateHistory) syncUrl();
       }
-      search.addEventListener('input', filterProjects);
-      category.addEventListener('change', filterProjects);
-      count.textContent = cards.length + ' مشروعًا';
+
+      const params = new URLSearchParams(window.location.search);
+      search.value = params.get('q') || '';
+      const requestedCategory = params.get('category') || '';
+      if (Array.from(category.options).some(function (option) { return option.value === requestedCategory; })) {
+        category.value = requestedCategory;
+      }
+      const requestedSort = params.get('sort');
+      if (requestedSort === 'az' || requestedSort === 'za') sort.value = requestedSort;
+
+      search.addEventListener('input', function () { filterProjects(true); });
+      category.addEventListener('change', function () { filterProjects(true); });
+      sort.addEventListener('change', function () { filterProjects(true); });
+      reset.addEventListener('click', function () {
+        search.value = '';
+        category.value = '';
+        sort.value = 'default';
+        filterProjects(true);
+        search.focus();
+      });
+
+      updateCategoryCounts();
+      filterProjects(false);
     })();
   </script>
 </body>
