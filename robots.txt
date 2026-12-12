@@ -9,3 +9,4 @@ Allow: /
 # لا تمنع معاملات URL بصورة شاملة؛ فقد تستخدمها بعض التطبيقات العامة.
 
 Sitemap: https://imadtbn.github.io/sitemap.xml
+Sitemap: https://imadtbn.github.io/mafkoudin.dz/sitemap.xml
